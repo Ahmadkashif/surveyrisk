@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>surveyrisk: which nursing homes to visit first</title>
+<style>
+:root{--bg:#fff;--ink:#13312f;--soft:#4f6664;--line:#d5e0de;--a:#0b7a6f;--b:#b3590b;--wash:#eaf3f1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Avenir Next",Avenir,"Segoe UI",Ubuntu,Helvetica,Arial,sans-serif}
+.in{max-width:1000px;margin:0 auto;padding:0 22px}
+.top{background:var(--wash);padding:34px 0 40px}
+h1{font-size:clamp(29px,5vw,48px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px;max-width:17em;font-weight:700;text-wrap:balance}
+h2{font-size:25px;letter-spacing:-.01em;margin:54px 0 6px;line-height:1.2}
+p{max-width:39em;margin:0 0 12px}
+.soft{color:var(--soft)}
+.try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;margin-top:26px;align-items:start}
+label{font-weight:600;display:block}
+output{font-size:34px;font-weight:700;display:block;line-height:1.25;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--a);margin:2px 0}
+.w h3{margin:0 0 2px;font-size:16px}
+.w b{font-size:27px;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:8px}
+.grid i{aspect-ratio:1;border-radius:2px;background:#fff;border:1px solid #b9cbc8}
+.grid i.on{background:var(--a);border-color:var(--a)}
+.w+.w .grid i.on{background:var(--b);border-color:var(--b)}
+.st{display:grid;grid-template-columns:44px 1fr 62px;gap:10px;align-items:center;font-size:14px;padding:3px 0}
+.st .t{height:12px;position:relative}
+.st .t i{position:absolute;left:0;top:0;height:12px;background:var(--a);border-radius:0 4px 4px 0}
+.st span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.cols{columns:2;column-gap:44px;margin-top:14px}
+.st{break-inside:avoid}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
+.why{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,220px);gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0;font-size:15px}
+.why .t{position:relative;height:14px}.why .t:before{content:"";position:absolute;left:30%;top:-4px;bottom:-4px;border-left:1px solid var(--soft)}
+.why i{position:absolute;top:0;height:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:12px}
+th,td{padding:9px 0 9px 12px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{font-weight:500;color:var(--soft);vertical-align:bottom;font-size:14px}
+tr.us td{font-weight:700}
+footer{margin:56px 0 0;background:var(--wash);padding:22px 0 34px;font-size:15px;color:var(--soft)}
+footer p{max-width:50em}
+@media(max-width:720px){.try,.two{grid-template-columns:minmax(0,1fr);gap:22px}.cols{columns:1}.pair{gap:18px}.in{padding:0 17px}body{font-size:16px}th,td{padding-left:8px;font-size:14px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+<h1>If you can visit only some nursing homes, which come first?</h1>
+<p>This tool ranks homes by the chance that their next government inspection finds residents were harmed. It uses only what was public in September 2018. Then we looked at what inspectors went on to find.</p>
+<div class="try">
+<div><label for="r">Share of homes you can visit</label><output id="o" for="r"></output><input id="r" type="range" min="1" max="50" value="10"><p class="soft" id="say"></p></div>
+<div class="pair"><div class="w"><h3>Visit by this ranking</h3><b id="m"></b> of 100<div class="grid" id="gm"></div></div><div class="w"><h3>Visit by state alone</h3><b id="s"></b> of 100<div class="grid" id="gs"></div></div></div>
+</div>
+<p class="soft" style="margin-top:18px">Each square is 1 in 100 of the homes where harm was later found. Filled squares are homes you would have visited.</p>
+</div></div>
+<div class="in">
+<h2>Where a home is matters more than its record</h2>
+<p>Share of homes with a harm-level finding at the next inspection, by state. Some of that gap may be care, and some may be how strictly each state's inspectors cite. This data cannot separate the two. Ranking by state alone gets you most of the way, so treat a high score as "likely to be cited", not "worse home".</p>
+<div class="cols" id="states"></div>
+<div class="two">
+<div><h2>Why a home ranks high</h2><p class="soft" id="exn"></p><div id="why"></div></div>
+<div><h2>Against simpler rankings</h2><p class="soft">Found: share of harm-level homes in the top 10%. Same state: how often it puts the right home first when both are in one state. 50% is a coin toss.</p><div class="scroll"><table id="tb"></table></div><p class="soft" id="topic" style="margin-top:14px"></p></div>
+</div>
+</div>
+<footer><div class="in"><p>Recorded results from a test on real inspection data from the US Centers for Medicare and Medicaid Services, as archived by NBER. The model learned from inspections published up to September 2018 and was tested once on the ones that followed. The data stops in 2019, so this shows a method, not today's risk. No home's record is shown here.</p><p>Harm-level means scope and severity codes G to L. Not legal, tax or medical advice, and not a guide to choosing a home.</p></div></footer>
+<script>
+const D={"homes": 14367, "harm": 1513, "table": {"model": {"average_precision": 0.2199190391827555, "auc": 0.6961577535946696, "auc_within_state": 0.5995654601821602, "found": {"0.05": 0.14937210839391937, "0.1": 0.25181758096497026, "0.2": 0.4097818902842036, "0.3": 0.5393258426966292}}, "state rate": {"average_precision": 0.19179877178286606, "auc": 0.6686788767356321, "auc_within_state": 0.5, "found": {"0.05": 0.1394580304031725, "0.1": 0.21150033046926636, "0.2": 0.39325842696629215, "0.3": 0.5076007931262393}}, "harm before": {"average_precision": 0.14110909376878478, "auc": 0.5856511087817207, "auc_within_state": 0.5525026155830985, "found": {"0.05": 0.10178453403833443, "0.1": 0.1890284203569068, "0.2": 0.32319894249834763, "0.3": 0.42366159947124915}}, "inspection stars": {"average_precision": 0.12696814626634906, "auc": 0.5743696994184831, "auc_within_state": 0.5757556307245968, "found": {"0.05": 0.061467283542630535, "0.1": 0.14937210839391937, "0.2": 0.2762723066754792, "0.3": 0.39193654990085924}}, "past citations": {"average_precision": 0.1523687316737249, "auc": 0.6079326147096513, "auc_within_state": 0.570962534580255, "found": {"0.05": 0.08658294778585592, "0.1": 0.17911434236615995, "0.2": 0.3205551883674818, "0.3": 0.43225380039656314}}}, "curves": {"model": [0.0337, 0.0687, 0.0952, 0.1216, 0.1494, 0.1725, 0.1943, 0.2148, 0.234, 0.2518, 0.271, 0.2888, 0.3054, 0.3192, 0.3358, 0.349, 0.3615, 0.3781, 0.3946, 0.4098, 0.4204, 0.4415, 0.456, 0.4679, 0.4812, 0.4931, 0.5096, 0.5228, 0.5307, 0.5393, 0.5519, 0.5611, 0.5717, 0.5869, 0.6001, 0.6134, 0.6292, 0.6365, 0.6451, 0.6543, 0.6629, 0.6728, 0.6841, 0.6927, 0.6999, 0.7072, 0.7165, 0.7257, 0.735, 0.7442], "state rate": [0.035, 0.0661, 0.0912, 0.1104, 0.1395, 0.1573, 0.1751, 0.1864, 0.1983, 0.2115, 0.2293, 0.2479, 0.2677, 0.2822, 0.3034, 0.3179, 0.3384, 0.3589, 0.3734, 0.3933, 0.4111, 0.4243, 0.4349, 0.4481, 0.458, 0.4693, 0.4746, 0.4838, 0.495, 0.5076, 0.5215, 0.534, 0.5453, 0.5572, 0.5638, 0.5737, 0.581, 0.5909, 0.6021, 0.6081, 0.6186, 0.6305, 0.6365, 0.6504, 0.657, 0.6675, 0.6735, 0.6814, 0.696, 0.7052], "harm before": [0.0251, 0.0476, 0.0727, 0.0886, 0.1018, 0.117, 0.1428, 0.1606, 0.1745, 0.189, 0.2089, 0.2168, 0.226, 0.2452, 0.2637, 0.275, 0.2921, 0.308, 0.3166, 0.3232, 0.3344, 0.345, 0.3589, 0.3814, 0.3913, 0.3952, 0.4071, 0.4137, 0.4204, 0.4237, 0.4289, 0.4389, 0.4468, 0.4699, 0.4746, 0.4772, 0.4798, 0.4865, 0.4898, 0.4944, 0.5069, 0.5195, 0.5268, 0.5347, 0.5387, 0.5466, 0.5565, 0.5658, 0.5744, 0.5836], "inspection stars": [0.0066, 0.0218, 0.0344, 0.0469, 0.0615, 0.0773, 0.0912, 0.113, 0.1328, 0.1494, 0.1573, 0.1646, 0.1745, 0.1917, 0.2049, 0.2168, 0.2346, 0.2604, 0.2743, 0.2763, 0.2868, 0.2961, 0.308, 0.3113, 0.3291, 0.3404, 0.3536, 0.3655, 0.3754, 0.3919, 0.4052, 0.4157, 0.4171, 0.4263, 0.4342, 0.4501, 0.46, 0.4706, 0.4812, 0.5069, 0.5162, 0.5221, 0.5321, 0.536, 0.5433, 0.5525, 0.5592, 0.5697, 0.579, 0.5896], "past citations": [0.0225, 0.0436, 0.0601, 0.072, 0.0866, 0.111, 0.1276, 0.1461, 0.1639, 0.1791, 0.1963, 0.2089, 0.2267, 0.2399, 0.2518, 0.2723, 0.2849, 0.2954, 0.3113, 0.3206, 0.3325, 0.343, 0.3529, 0.3642, 0.3761, 0.3833, 0.3946, 0.4124, 0.421, 0.4323, 0.4442, 0.4521, 0.462, 0.4746, 0.4831, 0.499, 0.5102, 0.5221, 0.5288, 0.538, 0.5525, 0.5558, 0.5684, 0.5823, 0.5896, 0.5995, 0.6107, 0.6219, 0.6325, 0.6365]}, "topics": {"homes": 13336, "precision_at_3": {"model": 0.6619926014797041, "same three for every home": 0.615251949610078, "this home's own past": 0.6241001799640072}}, "states": [["WA", 200, 0.355, 0.41863600587433275], ["MT", 68, 0.35294117647058826, 0.2684351936080709], ["ID", 65, 0.3076923076923077, 0.2832846230574632], ["OR", 77, 0.2987012987012987, 0.17005847553047326], ["MI", 420, 0.23333333333333334, 0.28977842678466803], ["CT", 211, 0.2132701421800948, 0.2627963285571261], ["MN", 352, 0.1846590909090909, 0.11217131507528709], ["WI", 335, 0.18208955223880596, 0.16704048232374652], ["MA", 325, 0.17846153846153845, 0.14558930242646226], ["VA", 242, 0.17768595041322313, 0.19461540786588802], ["AZ", 132, 0.16666666666666666, 0.12069198488119483], ["WV", 109, 0.1651376146788991, 0.09187578756877875], ["SD", 97, 0.14432989690721648, 0.11344861222304663], ["NM", 64, 0.140625, 0.2766396234527816], ["UT", 96, 0.13541666666666666, 0.2138311422768595], ["IA", 364, 0.12637362637362637, 0.1222257749165952], ["OK", 262, 0.12595419847328243, 0.08500991215768323], ["KS", 302, 0.12582781456953643, 0.2445430533609936], ["IL", 703, 0.11806543385490754, 0.12000830322664319], ["NC", 418, 0.11004784688995216, 0.10579196697874127], ["SC", 176, 0.10795454545454546, 0.10269173226255707], ["CO", 216, 0.10648148148148148, 0.12418381299230224], ["MO", 505, 0.09900990099009901, 0.0856690983447393], ["OH", 930, 0.0978494623655914, 0.0947335569805666], ["PA", 689, 0.09288824383164006, 0.09485352066374213], ["IN", 512, 0.087890625, 0.09860201623712594], ["KY", 252, 0.0873015873015873, 0.04431709725949156], ["NE", 152, 0.07894736842105263, 0.11761654202204169], ["RI", 80, 0.075, 0.04999131419043344], ["CA", 1177, 0.07476635514018691, 0.07791374283512705], ["TX", 1188, 0.06902356902356903, 0.06541968458144422], ["MD", 186, 0.06451612903225806, 0.09944217225382114], ["ND", 78, 0.0641025641025641, 0.07596141453376623], ["LA", 271, 0.06273062730627306, 0.03239505718180533], ["AR", 226, 0.05752212389380531, 0.079316343164541], ["TN", 303, 0.052805280528052806, 0.0626064718943873], ["MS", 194, 0.05154639175257732, 0.03519230686188017], ["NV", 59, 0.05084745762711865, 0.049964282079794115], ["GA", 309, 0.04854368932038835, 0.028327472789507514], ["FL", 618, 0.042071197411003236, 0.0289623980602316], ["NH", 71, 0.028169014084507043, 0.03666871717319505], ["ME", 93, 0.021505376344086023, 0.0312495172917836], ["AL", 221, 0.01809954751131222, 0.029276375114103186], ["NJ", 358, 0.01675977653631285, 0.029046833759744064], ["NY", 463, 0.01511879049676026, 0.03094180304247624]], "example": {"chance": 0.37053616649497295, "pushes": [["state harm rate", 1.029756543744749], ["inspection stars", 0.21374836934166466], ["citations, latest inspection", 0.15387167583753808], ["fines", 0.07317623053551085], ["months since inspection", 0.06702441519681795], ["staffing stars", 0.04852141223374273], ["beds", 0.0477960525160175]]}};
+const $=i=>document.getElementById(i),pct=(x,d=0)=>(100*x).toFixed(d)+'%';
+for(const g of['gm','gs'])$(g).innerHTML='<i></i>'.repeat(100);
+function set(){const v=+$('r').value,m=D.curves.model[v-1],s=D.curves['state rate'][v-1],n=Math.round(D.homes*v/100);
+$('o').textContent=v+'%';$('m').textContent=Math.round(100*m);$('s').textContent=Math.round(100*s);
+[['gm',m],['gs',s]].forEach(([g,x])=>[...$(g).children].forEach((e,i)=>e.className=i<Math.round(100*x)?'on':''));
+$('say').textContent=`${n.toLocaleString('en-US')} visits reach ${Math.round(D.harm*m).toLocaleString('en-US')} of the ${D.harm.toLocaleString('en-US')} homes. Picking at random would reach about ${Math.round(D.harm*v/100).toLocaleString('en-US')}, and picking the worst star ratings ${Math.round(D.harm*D.curves['inspection stars'][v-1]).toLocaleString('en-US')}.`}
+$('r').oninput=set;set();
+const mx=D.states[0][2];
+$('states').innerHTML=D.states.map(s=>`<div class="st" title="${s[1]} homes, model expected ${pct(s[3],1)}"><span>${s[0]}</span><div class="t"><i style="width:${100*s[2]/mx}%"></i></div><span>${pct(s[2],1)}</span></div>`).join('');
+const E=D.example,big=Math.max(...E.pushes.map(p=>Math.abs(p[1])));
+$('exn').textContent=`A made-up home with a poor record, in a made-up state where 20% of inspections find harm. The model gives it a ${pct(E.chance)} chance. Bars to the right push the chance up.`;
+$('why').innerHTML=E.pushes.map(([n,v])=>`<div class="why"><span>${n[0].toUpperCase()+n.slice(1)}</span><div class="t"><i style="${v>0?`left:30%;border-radius:0 4px 4px 0;background:var(--b)`:`right:70%;border-radius:4px 0 0 4px;background:var(--a)`};width:${(v>0?70:30)*Math.min(1,Math.abs(v)/big)}%"></i></div></div>`).join('');
+const nm={model:'surveyrisk','state rate':'State rate alone','harm before':'Harm found before','past citations':'Most citations last time','inspection stars':'Fewest inspection stars'};
+$('tb').innerHTML='<tr><th>Ranking by</th><th>Found</th><th>Same state</th></tr>'+Object.keys(nm).map(k=>`<tr${k==='model'?' class="us"':''}><td>${nm[k]}</td><td>${pct(D.table[k].found['0.1'],1)}</td><td>${pct(D.table[k].auc_within_state)}</td></tr>`).join('');
+const T=D.topics.precision_at_3;$('topic').textContent=`It also names three likely topics per home. ${pct(T.model)} of those were cited next time, against ${pct(T["this home's own past"])} from the home's own past and ${pct(T['same three for every home'])} from naming the same three everywhere.`;
+</script>
+</body>
+</html>
