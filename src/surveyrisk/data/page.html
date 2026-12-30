@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>surveyrisk: which nursing homes to visit first</title>
+<style>
+:root{--bg:#fff;--ink:#13312f;--soft:#4f6664;--line:#d5e0de;--a:#0b7a6f;--b:#b3590b;--wash:#eaf3f1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Avenir Next",Avenir,"Segoe UI",Ubuntu,Helvetica,Arial,sans-serif}
+.in{max-width:1000px;margin:0 auto;padding:0 22px}
+.top{background:var(--wash);padding:34px 0 40px}
+h1{font-size:clamp(29px,5vw,48px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px;max-width:17em;font-weight:700;text-wrap:balance}
+h2{font-size:25px;letter-spacing:-.01em;margin:54px 0 6px;line-height:1.2}
+p{max-width:39em;margin:0 0 12px}
+.soft{color:var(--soft)}
+.try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;margin-top:26px;align-items:start}
+label{font-weight:600;display:block}
+output{font-size:34px;font-weight:700;display:block;line-height:1.25;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--a);margin:2px 0}
+.w h3{margin:0 0 2px;font-size:16px}
+.w b{font-size:27px;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:8px}
+.grid i{aspect-ratio:1;border-radius:2px;background:#fff;border:1px solid #b9cbc8}
+.grid i.on{background:var(--a);border-color:var(--a)}
+.w+.w .grid i.on{background:var(--b);border-color:var(--b)}
+.st{display:grid;grid-template-columns:44px 1fr 62px;gap:10px;align-items:center;font-size:14px;padding:3px 0}
+.st .t{height:12px;position:relative}
+.st .t i{position:absolute;left:0;top:0;height:12px;background:var(--a);border-radius:0 4px 4px 0}
+.st span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.cols{columns:2;column-gap:44px;margin-top:14px}
+.st{break-inside:avoid}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
+.why{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,220px);gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0;font-size:15px}
+.why .t{position:relative;height:14px}.why .t:before{content:"";position:absolute;left:30%;top:-4px;bottom:-4px;border-left:1px solid var(--soft)}
+.why i{position:absolute;top:0;height:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:12px}
+th,td{padding:9px 0 9px 12px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{font-weight:500;color:var(--soft);vertical-align:bottom;font-size:14px}
+tr.us td{font-weight:700}
+footer{margin:56px 0 0;background:var(--wash);padding:22px 0 34px;font-size:15px;color:var(--soft)}
+footer p{max-width:50em}
+@media(max-width:720px){.try,.two{grid-template-columns:minmax(0,1fr);gap:22px}.cols{columns:1}.pair{gap:18px}.in{padding:0 17px}body{font-size:16px}th,td{padding-left:8px;font-size:14px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+<h1>If you can visit only some nursing homes, which come first?</h1>
+<p>This tool ranks homes by the chance that their next government inspection finds residents were harmed. It uses only what was public in September 2018. Then we looked at what inspectors went on to find.</p>
+<div class="try">
+<div><label for="r">Share of homes you can visit</label><output id="o" for="r"></output><input id="r" type="range" min="1" max="50" value="10"><p class="soft" id="say"></p></div>
+<div class="pair"><div class="w"><h3>Visit by this ranking</h3><b id="m"></b> of 100<div class="grid" id="gm"></div></div><div class="w"><h3>Visit by state alone</h3><b id="s"></b> of 100<div class="grid" id="gs"></div></div></div>
+</div>
+<p class="soft" style="margin-top:18px">Each square is 1 in 100 of the homes where harm was later found. Filled squares are homes you would have visited.</p>
+</div></div>
+<div class="in">
+<h2>Where a home is matters more than its record</h2>
+<p>Share of homes with a harm-level finding at the next inspection, by state. Some of that gap may be care, and some may be how strictly each state's inspectors cite. This data cannot separate the two. Ranking by state alone gets you most of the way, so treat a high score as "likely to be cited", not "worse home".</p>
+<div class="cols" id="states"></div>
+<div class="two">
+<div><h2>Why a home ranks high</h2><p class="soft" id="exn"></p><div id="why"></div></div>
+<div><h2>Against simpler rankings</h2><p class="soft">Found: share of harm-level homes in the top 10%. Same state: how often it puts the right home first when both are in one state. 50% is a coin toss.</p><div class="scroll"><table id="tb"></table></div><p class="soft" id="topic" style="margin-top:14px"></p></div>
+</div>
+</div>
+<footer><div class="in"><p>Recorded results from a test on real inspection data from the US Centers for Medicare and Medicaid Services, as archived by NBER. The model learned from inspections published up to September 2018 and was tested once on the ones that followed. The data stops in 2019, so this shows a method, not today's risk. No home's record is shown here.</p><p>Harm-level means scope and severity codes G to L. Not legal, tax or medical advice, and not a guide to choosing a home.</p></div></footer>
+<script>
+const D=/*DATA*/null;
+const $=i=>document.getElementById(i),pct=(x,d=0)=>(100*x).toFixed(d)+'%';
+for(const g of['gm','gs'])$(g).innerHTML='<i></i>'.repeat(100);
+function set(){const v=+$('r').value,m=D.curves.model[v-1],s=D.curves['state rate'][v-1],n=Math.round(D.homes*v/100);
+$('o').textContent=v+'%';$('m').textContent=Math.round(100*m);$('s').textContent=Math.round(100*s);
+[['gm',m],['gs',s]].forEach(([g,x])=>[...$(g).children].forEach((e,i)=>e.className=i<Math.round(100*x)?'on':''));
+$('say').textContent=`${n.toLocaleString('en-US')} visits reach ${Math.round(D.harm*m).toLocaleString('en-US')} of the ${D.harm.toLocaleString('en-US')} homes. Picking at random would reach about ${Math.round(D.harm*v/100).toLocaleString('en-US')}, and picking the worst star ratings ${Math.round(D.harm*D.curves['inspection stars'][v-1]).toLocaleString('en-US')}.`}
+$('r').oninput=set;set();
+const mx=D.states[0][2];
+$('states').innerHTML=D.states.map(s=>`<div class="st" title="${s[1]} homes, model expected ${pct(s[3],1)}"><span>${s[0]}</span><div class="t"><i style="width:${100*s[2]/mx}%"></i></div><span>${pct(s[2],1)}</span></div>`).join('');
+const E=D.example,big=Math.max(...E.pushes.map(p=>Math.abs(p[1])));
+$('exn').textContent=`A made-up home with a poor record, in a made-up state where 20% of inspections find harm. The model gives it a ${pct(E.chance)} chance. Bars to the right push the chance up.`;
+$('why').innerHTML=E.pushes.map(([n,v])=>`<div class="why"><span>${n[0].toUpperCase()+n.slice(1)}</span><div class="t"><i style="${v>0?`left:30%;border-radius:0 4px 4px 0;background:var(--b)`:`right:70%;border-radius:4px 0 0 4px;background:var(--a)`};width:${(v>0?70:30)*Math.min(1,Math.abs(v)/big)}%"></i></div></div>`).join('');
+const nm={model:'surveyrisk','state rate':'State rate alone','harm before':'Harm found before','past citations':'Most citations last time','inspection stars':'Fewest inspection stars'};
+$('tb').innerHTML='<tr><th>Ranking by</th><th>Found</th><th>Same state</th></tr>'+Object.keys(nm).map(k=>`<tr${k==='model'?' class="us"':''}><td>${nm[k]}</td><td>${pct(D.table[k].found['0.1'],1)}</td><td>${pct(D.table[k].auc_within_state)}</td></tr>`).join('');
+const T=D.topics.precision_at_3;$('topic').textContent=`It also names three likely topics per home. ${pct(T.model)} of those were cited next time, against ${pct(T["this home's own past"])} from the home's own past and ${pct(T['same three for every home'])} from naming the same three everywhere.`;
+</script>
+</body>
+</html>
